@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Harga Kakao</title>
+<meta name="claude:search" content="Kalkulator untuk pengepul kakao: formulir singkat untuk mencatat pembelian dari petani atau hasil kebun sendiri, riwayat stok, modal rata-rata, harga jual target untuk untung 30 persen, dan harga beli maksimal berdasarkan harga gudang hari ini. Mirip buku catatan stok dan kalkulator harga pokok.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f3ee;--surface:#fff;--ink:#2a1a12;--muted:#7a6a60;--line:#e3ddd3;
+  --cocoa:#4a2a1a;--gold:#c98d0a;--good:#2f6b3f;--warn:#b5651d;--bad:#a8362a;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#17110e;--surface:#211812;--ink:#f1e8de;--muted:#a8978a;--line:#3a2c24;
+    --cocoa:#e8c9a8;--gold:#e5b23a;--good:#6fbf85;--warn:#e09a55;--bad:#e8786c;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17110e;--surface:#211812;--ink:#f1e8de;--muted:#a8978a;--line:#3a2c24;
+  --cocoa:#e8c9a8;--gold:#e5b23a;--good:#6fbf85;--warn:#e09a55;--bad:#e8786c;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+h1,h2,.big{font-family:'Bricolage Grotesque','Inter',system-ui,sans-serif}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.1;margin:8px 0 6px;color:var(--cocoa)}
+.sub{margin:0 0 22px;color:var(--muted);font-size:15px}
+h2{font-size:19px;margin:0 0 14px;color:var(--cocoa)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.big{font-size:clamp(30px,8vw,42px);font-weight:700;line-height:1.1;margin:2px 0}
+.lbl{font-size:13px;color:var(--muted)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.res b{display:block;font-size:17px;font-weight:600}
+.btn{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--cocoa);background:var(--cocoa);color:var(--bg);cursor:pointer}
+.btn.full{width:100%;margin-top:14px}
+.btn.ghost{background:none;color:var(--cocoa)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.msg{min-height:22px;font-size:14px;margin:10px 0 0;font-weight:500}
+.msg.ok{color:var(--good)}.msg.err{color:var(--bad)}
+.pay{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.pay b{display:block;font-family:'Bricolage Grotesque','Inter',system-ui,sans-serif;font-size:24px;line-height:1.2;margin:2px 0 4px;color:var(--cocoa)}
+.pay .l{font-size:13px;color:var(--muted)}
+.pay .w{margin-top:6px;font-size:14px;font-weight:500;color:var(--warn)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.item .it{font-size:13px;color:var(--muted)}
+.x{min-width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--muted);font:inherit;font-size:20px;cursor:pointer}
+.x:hover,.x.arm{color:var(--bad);border-color:var(--bad)}
+.x.arm{font-size:14px;padding:0 12px}
+.verdict{margin-top:16px;padding:14px 16px;border-radius:12px;border:1.5px solid;font-weight:500}
+.verdict.ok{border-color:var(--good);color:var(--good)}
+.verdict.mid{border-color:var(--warn);color:var(--warn)}
+.verdict.low{border-color:var(--bad);color:var(--bad)}
+.verdict small{display:block;font-weight:400;color:var(--ink);margin-top:3px}
+details summary{cursor:pointer;font-weight:600;color:var(--cocoa);min-height:32px}
+details .grid2{margin-top:14px}
+.note{font-size:13px;color:var(--muted);margin-top:22px}
+@media print{.x,.actions,details,#add{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kalkulator harga kakao</h1>
+  <p class="sub">Catat pembelian dari petani atau hasil kebun, lalu lihat modal rata-rata, harga jual target, dan batas harga beli hari ini.</p>
+
+  <section class="card" aria-labelledby="h-gudang">
+    <h2 id="h-gudang">1. Harga gudang hari ini</h2>
+    <label for="h">Harga yang ditawarkan gudang (Rp per kg)</label>
+    <input id="h" type="text" inputmode="decimal" autocomplete="off" placeholder="mis. 100000">
+    <div class="res">
+      <div><span class="lbl">Harga beli maksimal ke petani</span><span class="big" id="maxbuy">–</span><span class="lbl">per kg, agar tetap untung sesuai target</span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-beli">
+    <h2 id="h-beli">2. Catat stok masuk</h2>
+    <div class="grid2">
+      <div><label for="src">Sumber</label>
+        <select id="src"><option value="beli">Beli dari petani</option><option value="kebun">Kebun sendiri</option></select></div>
+      <div></div>
+      <div><label for="kg">Jumlah (kg)</label><input id="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="mis. 23,4"></div>
+      <div><label for="p" id="pl">Harga beli per kg (Rp)</label><input id="p" type="text" inputmode="decimal" autocomplete="off" placeholder="mis. 74000"></div>
+    </div>
+    <div class="pay" id="pay" hidden></div>
+    <button class="btn full" id="add" type="button">Simpan</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <p class="hint">Tanggal dan jam dicatat otomatis saat disimpan dan tidak bisa diubah. Untuk kebun sendiri, isi modal per kg: biaya produksi dibagi hasil panen. Jangan diisi Rp0, karena untung jadi terlihat lebih besar dari kenyataan.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-hasil" aria-live="polite">
+    <h2 id="h-hasil">3. Hasil: kapan dan di harga berapa menjual</h2>
+    <span class="lbl">Harga jual target (<span id="tl">untung 30%</span>)</span>
+    <div class="big" id="target">–</div>
+    <div class="res">
+      <div><span class="lbl">Total stok</span><b id="kg2">–</b><span class="lbl" id="split"></span></div>
+      <div><span class="lbl">Stok siap dijual (setelah susut)</span><b id="sell">–</b></div>
+      <div><span class="lbl">Total modal (termasuk biaya)</span><b id="cost">–</b></div>
+      <div><span class="lbl">Modal rata-rata per kg</span><b id="M">–</b></div>
+      <div><span class="lbl">Untung jika jual di target</span><b id="ptarget">–</b></div>
+      <div><span class="lbl">Untung di harga gudang hari ini</span><b id="preal">–</b></div>
+    </div>
+    <div class="verdict" id="verdict" hidden></div>
+  </section>
+
+  <section class="card">
+    <details id="hd">
+      <summary id="hsum">Riwayat stok</summary>
+      <div id="hist" style="margin-top:10px"></div>
+      <div class="actions"><button class="btn ghost" id="reset" type="button">Mulai stok baru</button></div>
+      <p class="hint" id="resethint" hidden>Semua catatan stok akan dihapus. Tekan “Ya, hapus semua” sekali lagi untuk memastikan.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <details id="set">
+      <summary>Pengaturan</summary>
+      <div class="grid2">
+        <div><label for="t">Target untung (%)</label><input id="t" type="text" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="basis">Untung dihitung dari</label>
+          <select id="basis"><option value="modal">Modal</option><option value="jual">Harga jual</option></select></div>
+        <div><label for="s">Susut berat (%)</label><input id="s" type="text" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="c">Biaya lain (Rp per kg)</label><input id="c" type="text" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="min">Untung minimal yang masih mau (%)</label><input id="min" type="text" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <p class="hint">Biaya lain: angkut, karung, tenaga kerja, dan sejenisnya. Susut: air, kotoran, biji rusak.</p>
+    </details>
+  </section>
+
+  <p class="note">Data tersimpan di browser perangkat ini saja dan tidak dikirim ke mana pun. Hasilnya perkiraan untuk membantu keputusan, bukan jaminan harga atau saran keuangan.</p>
+</main>
+
+<script>
+(function(){
+  var KEY='kakao-kalkulator-v1';
+  var S={t:30,basis:'modal',s:4,c:0,min:15,h:0,rows:[]};
+  try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.rows))S=Object.assign(S,x);}catch(e){}
+  S.rows=S.rows.filter(function(r){return r&&r.kg>0;});
+
+  var $=function(id){return document.getElementById(id);};
+  var z=function(n){return String(n).padStart(2,'0');};
+  var today=function(){var d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());};
+  var fmtDate=function(s){
+    if(!s)return '';
+    var d=new Date(s.length===10?s+'T00:00':s);
+    if(isNaN(d))return s;
+    return s.length===10?d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})
+      :d.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  };
+  var rp=function(n){return isFinite(n)?'Rp'+Math.round(n).toLocaleString('id-ID'):'–';};
+  var kgf=function(n){return n.toLocaleString('id-ID',{maximumFractionDigits:1})+' kg';};
+  var pct=function(n){return n.toLocaleString('id-ID',{maximumFractionDigits:1})+'%';};
+  var num=function(v){var t=String(v).trim().replace(/\s/g,'');if(!t)return 0;
+    if(t.indexOf(',')>-1)t=t.replace(/\./g,'').replace(',','.');
+    else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+    var n=parseFloat(t);return isFinite(n)&&n>0?n:0;};
+  var save=function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+  /* ---- Form catat stok ---- */
+  var msgT;
+  function showMsg(text,err){
+    var m=$('msg');m.textContent=text;m.className='msg '+(err?'err':'ok');
+    clearTimeout(msgT);if(!err)msgT=setTimeout(function(){m.textContent='';},4000);
+  }
+  function labelP(){$('pl').textContent=$('src').value==='kebun'?'Modal kebun per kg (Rp)':'Harga beli per kg (Rp)';}
+  function maxBuy(){var t=Math.min(Math.max(S.t,0),90)/100,s=Math.min(Math.max(S.s,0),50)/100,f=S.basis==='modal'?1/(1+t):(1-t);return S.h>0?Math.max(S.h*(1-s)*f-S.c,0):0;}
+  function payInfo(){
+    var kg=num($('kg').value),p=num($('p').value),beli=$('src').value==='beli',mb=beli?maxBuy():0,box=$('pay');
+    box.innerHTML='';
+    var add=function(cls,text,tag){var e=document.createElement(tag||'div');if(cls)e.className=cls;e.textContent=text;box.appendChild(e);};
+    if(!kg||(!p&&!mb)){box.hidden=true;return;}
+    if(p){
+      add('l',beli?'Nominal yang dibayarkan ke petani':'Total modal kebun');
+      add('',rp(kg*p),'b');
+    }else{
+      add('l','Maksimal yang boleh dibayarkan ke petani untuk '+kgf(kg));
+      add('',rp(kg*mb),'b');
+      add('l','Dengan harga beli maksimal '+rp(mb)+' per kg');
+    }
+    if(p&&mb){
+      add('l','Batas maksimal untuk '+kgf(kg)+': '+rp(kg*mb)+' ('+rp(mb)+' per kg)');
+      if(p>mb)add('w','Harga ini melebihi batas sebesar '+rp(kg*(p-mb))+'. Untung akan di bawah target.');
+    }
+    box.hidden=false;
+  }
+  $('src').addEventListener('change',function(){labelP();payInfo();});labelP();
+
+  function saveEntry(){
+    var kg=num($('kg').value),p=num($('p').value),src=$('src').value;
+    if(!kg){showMsg('Isi jumlah kg dulu.',true);$('kg').focus();return;}
+    if(!p){showMsg(src==='kebun'?'Isi modal kebun per kg dulu (jangan Rp0).':'Isi harga beli per kg dulu.',true);$('p').focus();return;}
+    S.rows.push({d:today(),s:src,kg:kg,p:p});
+    $('kg').value='';$('p').value='';payInfo();
+    drawHistory();calc();
+    showMsg('Tersimpan: '+kgf(kg)+' × '+rp(p)+' = '+rp(kg*p),false);
+  }
+  $('add').addEventListener('click',saveEntry);
+  $('kg').addEventListener('input',payInfo);$('p').addEventListener('input',payInfo);
+  $('kg').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('p').focus();}});
+  $('p').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveEntry();}});
+
+  /* ---- Riwayat ---- */
+  function drawHistory(){
+    var box=$('hist');box.innerHTML='';
+    var tk=0;S.rows.forEach(function(r){tk+=r.kg;});
+    $('hsum').textContent='Riwayat stok ('+S.rows.length+' catatan'+(tk?', '+kgf(tk):'')+')';
+    if(!S.rows.length){
+      var e=document.createElement('p');e.className='hint';e.textContent='Belum ada catatan.';box.appendChild(e);return;
+    }
+    S.rows.map(function(r,i){return i;}).reverse().forEach(function(i){
+      var r=S.rows[i],el=document.createElement('div');el.className='item';
+      var a=document.createElement('div');
+      var t=document.createElement('div');t.className='it';
+      t.textContent=fmtDate(r.d)+' · '+(r.s==='kebun'?'Kebun sendiri':'Beli dari petani');
+      var b=document.createElement('div');
+      b.textContent=kgf(r.kg)+' × '+rp(r.p)+' = '+rp(r.kg*r.p);
+      a.appendChild(t);a.appendChild(b);
+      var x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';
+      x.setAttribute('aria-label','Hapus catatan ini');
+      var armed=false,tm;
+      x.addEventListener('click',function(){
+        if(!armed){armed=true;x.textContent='Hapus?';x.classList.add('arm');
+          tm=setTimeout(function(){armed=false;x.textContent='×';x.classList.remove('arm');},4000);return;}
+        clearTimeout(tm);S.rows.splice(i,1);drawHistory();calc();
+      });
+      el.appendChild(a);el.appendChild(x);box.appendChild(el);
+    });
+  }
+
+  var armedR=false,timerR;
+  $('reset').addEventListener('click',function(){
+    if(!armedR){armedR=true;$('resethint').hidden=false;$('reset').textContent='Ya, hapus semua';
+      timerR=setTimeout(disarm,5000);return;}
+    S.rows=[];disarm();drawHistory();calc();
+  });
+  function disarm(){armedR=false;clearTimeout(timerR);$('resethint').hidden=true;$('reset').textContent='Mulai stok baru';}
+
+  /* ---- Perhitungan ---- */
+  function calc(){
+    var t=Math.min(Math.max(S.t,0),90)/100,s=Math.min(Math.max(S.s,0),50)/100,c=S.c,H=S.h;
+    var kg=0,kgK=0,buy=0;
+    S.rows.forEach(function(r){kg+=r.kg;buy+=r.kg*r.p;if(r.s==='kebun')kgK+=r.kg;});
+    var cost=buy+c*kg,sell=kg*(1-s),M=sell>0?cost/sell:0;
+    var byModal=S.basis==='modal';
+    var target=M>0?(byModal?M*(1+t):M/(1-t)):0;
+    var f=byModal?1/(1+t):(1-t);
+    var maxbuy=H>0?H*(1-s)*f-c:0;
+    $('tl').textContent='untung '+pct(S.t)+(byModal?' dari modal':' dari harga jual');
+    $('maxbuy').textContent=H>0?rp(Math.max(maxbuy,0)):'–';
+    $('target').textContent=M>0?rp(target)+' /kg':'–';
+    $('kg2').textContent=kg>0?kgf(kg):'–';
+    $('split').textContent=kg>0?kgf(kg-kgK)+' dari petani, '+kgf(kgK)+' dari kebun':'';
+    $('sell').textContent=sell>0?kgf(sell):'–';
+    $('cost').textContent=cost>0?rp(cost):'–';
+    $('M').textContent=M>0?rp(M)+' /kg':'–';
+    $('ptarget').textContent=M>0?rp(sell*(target-M)):'–';
+    var v=$('verdict');
+    if(M>0&&H>0){
+      var real=(byModal?(H-M)/M:(H-M)/H)*100;
+      $('preal').textContent=rp(sell*(H-M))+' ('+pct(real)+')';
+      var cls,msg,sub;
+      if(real>=S.t){cls='ok';msg='Target tercapai: boleh jual.';sub='Harga gudang '+rp(H)+' sudah di atas target '+rp(target)+'.';}
+      else if(real>=S.min){cls='mid';msg='Di bawah target, tapi di atas batas minimal.';sub='Untung '+pct(real)+'. Pertimbangkan jual sebagian dan tahan sisanya sampai harga mendekati '+rp(target)+'.';}
+      else if(real>=0){cls='low';msg='Belum layak jual.';sub='Untung hanya '+pct(real)+', di bawah batas minimal '+pct(S.min)+'. Tahan stok atau bandingkan dengan gudang lain.';}
+      else{cls='low';msg='Rugi jika jual sekarang.';sub='Harga gudang di bawah modal rata-rata '+rp(M)+'.';}
+      v.className='verdict '+cls;v.innerHTML='';
+      v.appendChild(document.createTextNode(msg));
+      var sm=document.createElement('small');sm.textContent=sub;v.appendChild(sm);v.hidden=false;
+    }else{$('preal').textContent='–';v.hidden=true;}
+    payInfo();
+    save();
+  }
+
+  function bind(id,key){
+    var el=$(id);el.value=S[key]?String(S[key]).replace('.',','):'';
+    el.addEventListener('input',function(){S[key]=num(el.value);calc();});
+  }
+  bind('h','h');bind('t','t');bind('s','s');bind('c','c');bind('min','min');
+  $('basis').value=S.basis;
+  $('basis').addEventListener('change',function(){S.basis=$('basis').value;calc();});
+
+  drawHistory();calc();
+})();
+</script>
+</body>
+</html>
